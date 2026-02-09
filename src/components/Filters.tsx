@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Detail } from "./Detail";
 import { List } from "./List";
 import { MemoActions } from "./MemoActions";
 import { Pagination } from "./Pagination";
+import { usePayments } from "../hooks/usePayments";
+import { updatePaymentMemo } from "../api/payment";
 
 type Status = "paid" | "refunded" | "failed" | "all";
 export type Payment = {
@@ -16,45 +18,35 @@ export type Payment = {
 
 export function PaymentsWidget({ storeId }: { storeId: string }) {
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<Status>("all");
+  const [status, setStatus] = useState("all" satisfies Status);
   const [page, setPage] = useState(1);
-  const [paymentData, setPaymentData] = useState<Payment[]>([]);
-  const [sel, setSel] = useState<string | null>(null);
-  const [memo, setMemo] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(
-      `/api/payments?storeId=${storeId}&q=${query}&status=${status}&page=${page}`,
-    )
-      .then((r) => r.json())
-      .then((j) => setPaymentData(j.items ?? []))
-      .finally(() => setLoading(false));
-  }, [storeId, query, status, page]);
+  const {
+    data: paymentData,
+    setData: setPaymentData,
+    loading,
+  } = usePayments({ storeId, query, status, page });
 
   const selected = useMemo(
-    () => paymentData.find((p) => p.id === sel) ?? null,
-    [paymentData, sel],
+    () => paymentData.find((p) => p.id === selectedId) ?? null,
+    [paymentData, selectedId],
   );
 
-  useEffect(() => setMemo(selected?.memo ?? ""), [selected?.id]);
-
-  async function saveMemo() {
-    if (!selected) return;
-    await fetch(`/api/payments/${selected.id}/memo`, {
-      method: "PUT",
-      body: JSON.stringify({ memo }),
-    });
+  async function saveMemo(selectedId: string, memo: string) {
+    await updatePaymentMemo(selectedId, memo);
     setPaymentData((prev) =>
-      prev.map((p) => (p.id === selected.id ? { ...p, memo } : p)),
+      prev.map((p) => (p.id === selectedId ? { ...p, memo } : p)),
     );
   }
 
+  const onSaveMemo = () => {
+    if (!selected) return;
+    saveMemo(selected.id, selected.memo ?? "");
+  };
+
   return (
-    <div
-      style={{ display: "grid", gridTemplateColumns: "1fr 280px", gap: 10 }}
-    >
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 280px", gap: 10 }}>
       <div style={{ border: "1px solid #ddd", padding: 10 }}>
         <div style={{ display: "flex", gap: 6 }}>
           <input
@@ -62,10 +54,7 @@ export function PaymentsWidget({ storeId }: { storeId: string }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="검색"
           />
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value as Status)}
-          >
+          <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="all">전체</option>
             <option value="paid">결제</option>
             <option value="refunded">환불</option>
@@ -76,8 +65,8 @@ export function PaymentsWidget({ storeId }: { storeId: string }) {
 
         <List
           payments={paymentData}
-          selectedId={sel}
-          onSelect={setSel}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
           loading={loading}
         />
 
@@ -89,7 +78,11 @@ export function PaymentsWidget({ storeId }: { storeId: string }) {
         <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
           <Detail selected={selected} />
           {selected && (
-            <MemoActions memo={memo} setMemo={setMemo} onSave={saveMemo} />
+            <MemoActions
+              key={selected.id}
+              defaultMemo={selected.memo ?? ""}
+              onSave={onSaveMemo}
+            />
           )}
         </div>
       </div>

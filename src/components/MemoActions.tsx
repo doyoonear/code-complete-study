@@ -1,12 +1,13 @@
+import { useState } from "react";
+
 export function MemoActions({
-  memo,
-  setMemo,
+  defaultMemo,
   onSave,
 }: {
-  memo: string;
-  setMemo: (value: string) => void;
+  defaultMemo: string;
   onSave: () => void;
 }) {
+  const [memo, setMemo] = useState<string>(defaultMemo);
   return (
     <>
       <textarea
