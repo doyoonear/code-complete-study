@@ -1,4 +1,4 @@
-import { PaymentsWidget } from "./components/Filters";
+import { PaymentsWidget } from "./components/PaymentsWidget";
 import "./App.css";
 
 function App() {

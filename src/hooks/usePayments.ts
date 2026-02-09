@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getPayments } from "../api/payment";
-import type { Payment } from "../components/Filters";
+import type { Payment, Status } from "../components/PaymentsWidget";
 
 export function usePayments({
   storeId,
@@ -10,7 +10,7 @@ export function usePayments({
 }: {
   storeId: string;
   query: string;
-  status: string;
+  status: Status;
   page: number;
 }) {
   const [data, setData] = useState<Payment[]>([]);

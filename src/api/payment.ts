@@ -1,3 +1,5 @@
+import type { Status } from "../components/PaymentsWidget";
+
 export const getPayments = async ({
   storeId,
   query,
@@ -6,7 +8,7 @@ export const getPayments = async ({
 }: {
   storeId: string;
   query: string;
-  status: string;
+  status: Status;
   page: number;
 }) => {
   const res = await fetch(

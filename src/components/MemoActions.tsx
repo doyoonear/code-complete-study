@@ -5,7 +5,7 @@ export function MemoActions({
   onSave,
 }: {
   defaultMemo: string;
-  onSave: () => void;
+  onSave: (memo: string) => void;
 }) {
   const [memo, setMemo] = useState<string>(defaultMemo);
   return (
@@ -16,7 +16,7 @@ export function MemoActions({
         rows={5}
         style={{ width: "100%" }}
       />
-      <button onClick={onSave}>메모 저장</button>
+      <button onClick={() => onSave(memo)}>메모 저장</button>
     </>
   );
 }

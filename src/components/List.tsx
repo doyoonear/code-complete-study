@@ -1,4 +1,4 @@
-import type { Payment } from "./Filters";
+import type { Payment } from "./PaymentsWidget";
 
 export function List({
   payments,
